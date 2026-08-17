@@ -47,9 +47,15 @@ jobs:
 
       # Der eigentliche Messpunkt. Kein `|| true`: ein Fehlschlag IST das
       # Ergebnis, das wir suchen.
+      #
+      # Simulator-Target, weil Tauri kein CODE_SIGNING_ALLOWED=NO kennt: ein
+      # Geraete-Build verlangt immer eine Team-ID (`error: Signing for ...
+      # requires a development team`). Der Simulator braucht keine Signatur und
+      # kompiliert denselben Rust- und Swift-Code — genau die Frage, die hier
+      # offen ist.
       - name: Build
         working-directory: tauri
-        run: npx tauri ios build --debug
+        run: npx tauri ios build --debug --target aarch64-sim
 
       - uses: actions/upload-artifact@v4
         if: always()
