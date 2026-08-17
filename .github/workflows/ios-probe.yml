@@ -1,0 +1,94 @@
+name: iOS Build Probe
+
+# Beantwortet genau eine Frage: baut Tauri Mobile v2 fuer iOS ueberhaupt durch?
+# Capacitor laeuft als Gegenprobe mit — von dem wird erwartet, dass er baut,
+# und wenn er es hier nicht tut, ist der Runner schuld und nicht der Kandidat.
+#
+# Dieses Repo ist oeffentlich, damit die macOS-Runner-Minuten kostenlos sind.
+# Es enthaelt nur die beiden Wrapper-Shells: eine WebView, die eine oeffentliche
+# URL laedt. Kein Anwendungscode, keine Secrets.
+#
+# Beide Builds sind unsigniert. Es geht um "kompiliert es", nicht um ein
+# installierbares Artefakt — Signieren braucht Apple-Zertifikate und beantwortet
+# die Frage nicht.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tauri:
+    name: Tauri iOS
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios,aarch64-apple-ios-sim
+
+      - name: Install dependencies
+        working-directory: tauri
+        run: npm ci
+
+      # src-tauri/gen/ liegt nicht im Repo — das Xcode-Projekt entsteht erst
+      # hier. Scheitert schon dieser Schritt, ist das ebenfalls ein Befund.
+      - name: Generate the Xcode project
+        working-directory: tauri
+        run: npx tauri ios init --ci
+
+      # Der eigentliche Messpunkt. Kein `|| true`: ein Fehlschlag IST das
+      # Ergebnis, das wir suchen.
+      - name: Build
+        working-directory: tauri
+        run: npx tauri ios build --debug
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tauri-ios-output
+          path: tauri/src-tauri/gen/apple/build/**
+          if-no-files-found: warn
+
+  capacitor:
+    name: Capacitor iOS
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        working-directory: capacitor
+        run: npm ci
+
+      - name: Add and sync the iOS platform
+        working-directory: capacitor
+        run: |
+          npx cap add ios || true
+          npx cap sync ios
+
+      - name: Build unsigned archive
+        working-directory: capacitor
+        run: |
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App \
+            -configuration Debug -sdk iphoneos \
+            -archivePath build/App.xcarchive archive \
+            CODE_SIGNING_ALLOWED=NO
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capacitor-ios-output
+          path: capacitor/build/**
+          if-no-files-found: warn

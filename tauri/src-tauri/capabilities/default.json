@@ -1,0 +1,17 @@
+{
+  "$schema": "../gen/schemas/mobile-schema.json",
+  "identifier": "default",
+  "description": "Bakeoff-Kandidat B: Plugin-Berechtigungen der Shell.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "os:default",
+    "fs:default",
+    "dialog:default",
+    "notification:default",
+    "haptics:default",
+    "share:default",
+    "biometric:default",
+    "deep-link:default"
+  ]
+}

@@ -1,0 +1,28 @@
+[package]
+name = "vectoryon-mobile"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.77"
+
+[lib]
+name = "vectoryon_mobile_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-biometric = "2"
+tauri-plugin-deep-link = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-fs = "2"
+tauri-plugin-haptics = "2"
+tauri-plugin-notification = "2"
+tauri-plugin-os = "2"
+tauri-plugin-share = "2"
+
+[features]
+# Wie beim Desktop (Auflage S2): die Origin steht compile-time fest, es gibt
+# keinen Laufzeit-Schalter. Default = Staging, `--features prod` = Produktion.
+prod = []

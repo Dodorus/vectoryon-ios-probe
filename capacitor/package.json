@@ -1,0 +1,35 @@
+{
+  "name": "@vectoryon/mobile-capacitor",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Vectoryon Mobile (Capacitor, remote-first) — Bakeoff-Kandidat A",
+  "scripts": {
+    "sync": "cap sync",
+    "android:build": "cap sync android && cd android && ./gradlew assembleDebug",
+    "android:bundle": "cap sync android && cd android && ./gradlew bundleRelease",
+    "android:open": "cap open android",
+    "ios:open": "cap open ios",
+    "prod:sync": "VX_ENV=prod cap sync"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.4",
+    "@capacitor/app": "^7.1.0",
+    "@capacitor/browser": "^7.0.3",
+    "@capacitor/camera": "^7.0.3",
+    "@capacitor/core": "^7.4.4",
+    "@capacitor/filesystem": "^7.1.5",
+    "@capacitor/haptics": "^7.0.3",
+    "@capacitor/ios": "^7.4.4",
+    "@capacitor/network": "^7.0.3",
+    "@capacitor/preferences": "^7.0.3",
+    "@capacitor/push-notifications": "^7.0.4",
+    "@capacitor/share": "^7.0.3",
+    "@capacitor/status-bar": "^7.0.3",
+    "capacitor-native-biometric": "^4.2.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.4",
+    "@types/node": "^26.2.0",
+    "typescript": "~5.9"
+  }
+}
